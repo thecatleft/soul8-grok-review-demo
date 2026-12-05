@@ -21,12 +21,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEVERITIES = ("high", "medium", "low")
-DEFAULT_MODEL = "grok-4.6"
+DEFAULT_MODEL = "grok-4.7"
 
 REVIEW_PROMPT = """You are an independent reviewer. You did not write the plan below.
 Find (1) requirements the plan missed and (2) assumptions it makes without support.
@@ -102,16 +103,25 @@ def call_mock(plan, model):
         return f.read()
 
 
+def grok_cli_argv(exe, plan, model):
+    """Read-only, tool-free call: the reviewer sees only the prompt text."""
+    prompt = REVIEW_PROMPT.format(plan=plan) + "\nAnswer directly from the plan text above. Do not read files or use any tools."
+    return [exe, "-p", prompt, "--output-format", "plain", "--no-subagents", "--max-turns", "3",
+            "--disable-web-search", "--tools", "", "-m", model]
+
+
 def call_grok_cli(plan, model):
     exe = os.environ.get("GROK_BIN") or shutil.which("grok") or os.path.expanduser("~/.grok/bin/grok")
     if not os.path.exists(exe):
         raise BackendError("grok CLI not found (set GROK_BIN or install it)")
-    argv = [exe, "-p", REVIEW_PROMPT.format(plan=plan), "--output-format", "plain",
-            "--no-subagents", "--max-turns", "1", "--disable-web-search", "-m", model]
-    r = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+    with tempfile.TemporaryDirectory() as empty:  # run in an empty folder so no repo files are in reach
+        r = subprocess.run(grok_cli_argv(exe, plan, model), cwd=empty, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=300)
     out = (r.stdout or "").strip()
     if not out or "Not signed in" in out or "Not signed in" in (r.stderr or ""):
         raise BackendError("grok CLI is not signed in: run `grok login` or set XAI_API_KEY")
+    if r.returncode != 0:
+        raise BackendError("grok CLI failed (exit %d): %s" % (r.returncode, (r.stderr or "").strip()[:200]))
     return out
 
 

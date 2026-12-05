@@ -1,0 +1,68 @@
+{
+  "outcome": "REVISED_HIGH_RISK_FINDINGS",
+  "high_findings": [
+    "M1",
+    "M2",
+    "A1",
+    "A2"
+  ],
+  "changes": [
+    {
+      "change": "S1",
+      "addresses": [
+        "M1",
+        "A1",
+        "A5"
+      ],
+      "text": "Define a valid checked entry as a reference to an artifact in the review input, and reject PASS when any entry is blank, duplicate-only, or outside that input.",
+      "decision": "accepted",
+      "reason": "addresses a high finding"
+    },
+    {
+      "change": "S2",
+      "addresses": [
+        "M2",
+        "A2"
+      ],
+      "text": "Cap retries, pass the validation error into the retry prompt, and set a non-PASS terminal result when checked is still empty.",
+      "decision": "accepted",
+      "reason": "addresses a high finding"
+    },
+    {
+      "change": "S3",
+      "addresses": [
+        "M3",
+        "M4",
+        "A4"
+      ],
+      "text": "Write the checked schema and the rule for every verdict, with non-empty checked required for PASS only.",
+      "decision": "accepted",
+      "reason": "addresses a medium finding"
+    },
+    {
+      "change": "S4",
+      "addresses": [
+        "M5",
+        "M6",
+        "A3"
+      ],
+      "text": "Specify the event-log record, add tests for a valid PASS and for the log write, and update or exempt existing PASS fixtures and log readers.",
+      "decision": "accepted",
+      "reason": "addresses a medium finding"
+    },
+    {
+      "change": "S5",
+      "addresses": [
+        "M7"
+      ],
+      "text": "Add an acceptance check for the seconds-scale PASS failure, or narrow the goal so timing is out of scope.",
+      "decision": "accepted",
+      "reason": "addresses a medium finding"
+    }
+  ],
+  "_meta": {
+    "backend": "grok-cli",
+    "model": "grok-4.7",
+    "mock": false
+  }
+}

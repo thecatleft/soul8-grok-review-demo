@@ -53,6 +53,14 @@ class DemoTest(unittest.TestCase):
             with open(os.path.join(t, "review.json"), encoding="utf-8") as f:
                 self.assertTrue(json.load(f)["_meta"]["mock"])
 
+    def test_grok_cli_call_is_tool_free_and_read_only(self):
+        argv = g.grok_cli_argv("/x/grok", "PLAN-TEXT", "m")
+        self.assertIn("--tools", argv)
+        self.assertEqual(argv[argv.index("--tools") + 1], "")
+        self.assertIn("--disable-web-search", argv)
+        self.assertIn("--no-subagents", argv)
+        self.assertIn("PLAN-TEXT", argv[2])
+
     def test_live_backend_never_falls_back_to_mock(self):
         old = os.environ.pop("XAI_API_KEY", None)
         try:

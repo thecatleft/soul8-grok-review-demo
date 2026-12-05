@@ -2,7 +2,35 @@
 
 > **Soul8 is a multi-agent orchestration project that uses Grok as an independent reviewer to catch missed requirements and challenge unsupported assumptions in work produced by other AI agents.**
 
-**Status of this demo (read first):** the pipeline below runs end to end and is tested. The checked-in example output is a **MOCK RUN**: it was produced from a canned fixture, **not by Grok**, because no xAI credentials were available on the machine that built this repo. The live Grok paths are implemented but **have not been run against the real service yet**. Every output file says so.
+## Verified live run via Grok CLI
+
+**Status: verified live run via Grok CLI, 2026-12-06, model `grok-4.7`.** The review below was produced by a real Grok call (`grok -p`, signed in to a grok.com account), not by a fixture. `examples/live/review.json` records `"backend": "grok-cli"` and `"mock": false` in its `_meta`.
+
+Follow the chain, no login or API key needed to read it:
+
+1. **Original plan** written by another agent: [`examples/plan.md`](examples/plan.md)
+2. **Grok's review** (7 missed requirements, 5 unsupported assumptions, 5 suggested changes): [`examples/live/review.md`](examples/live/review.md) · [`review.json`](examples/live/review.json)
+3. **Soul8's decision** (accepted / deferred per change): [`examples/live/decision.json`](examples/live/decision.json) · [`final.md`](examples/live/final.md)
+
+Reproduce (requires `grok login`):
+
+```bash
+python3 soul8_grok_review.py --backend grok-cli --model grok-4.7 --out examples/live
+```
+
+**One finding, end to end.** The plan assumes "a non-empty `checked` list means the reviewer really inspected those items." Grok flagged this (**A1**, high) and said the evidence needed is a match of each entry to the review input, or a trace that the items were opened before the verdict. It also noted the plan only rejects an empty list and never requires entries to refer to what is under review (**M1**, high). Soul8's rule accepted the matching change **S1** ("define a valid `checked` entry as a reference to an artifact in the review input and reject PASS otherwise") because it addresses a high-severity finding.
+
+**What was and was not changed.** Only the *decision* was recorded. All 5 suggested changes were accepted and none were deferred (every change addressed at least one high or medium finding; the single low finding was covered by S1). The plan body was **not** modified: `final.md` is the original plan with a "Revisions from independent review" section appended, and the accepted changes still have to be written into the plan by its author. "Accepted" here is the output of a fixed rule in [`decide()`](soul8_grok_review.py), not a judgement by Grok or by a second model.
+
+**Caveats.**
+- I (the repo author) checked each finding against the plan text and they trace to real gaps in it (no retry cap, no `checked` schema, no accept-path test, no event-log format, an unsupported assumption stated verbatim in the plan). That check is manual and not part of the pipeline.
+- One run, one plan, one model: this shows the pipeline works with real Grok output, not how good Grok is as a reviewer. Run-to-run variation was observed (two exploratory runs returned different findings).
+- The first attempt failed ("max turns reached") because Grok tried to read the repo. The CLI backend now runs tool-free in an empty folder (`--tools ""`).
+- The `xai-api` backend (API key) is implemented but has **not** been run against the live service.
+
+## Earlier mock example (kept for reference)
+
+[`examples/output/`](examples/output/) contains the original **MOCK RUN**: a canned fixture, **not produced by Grok**, stamped as such in every file. It exists to show the pipeline without credentials.
 
 ## The problem
 
@@ -32,7 +60,7 @@ What Grok does **not** do: write code, rewrite the plan, or make the final call.
 - Review: [`examples/output/review.md`](examples/output/review.md) · raw JSON: [`review.json`](examples/output/review.json)
 - Final decision: [`examples/output/final.md`](examples/output/final.md) · [`decision.json`](examples/output/decision.json)
 
-Summary of the checked-in **mock** run:
+Summary of the checked-in **mock** run (not Grok output):
 
 | Finding | Severity | Decision |
 |---|---|---|
@@ -50,7 +78,7 @@ Requires Python 3.9+, standard library only.
 
 ```bash
 python3 soul8_grok_review.py                     # mock run, no credentials needed
-python3 -m unittest discover -s tests            # 8 tests
+python3 -m unittest discover -s tests            # 9 tests
 
 export XAI_API_KEY=...                           # your own key
 python3 soul8_grok_review.py --backend xai-api   # live: xAI chat completions API
@@ -66,12 +94,13 @@ A live backend that cannot run (no key, not signed in, bad output) **exits with 
 | Structured review schema and strict validation | done, tested |
 | Deterministic accept/defer decision and outputs | done, tested |
 | Mock backend with MOCK stamp on every output | done, tested |
-| `grok-cli` / `xai-api` backends | implemented; **not verified against the live service** (no credentials on the build machine). Failure paths (no key, not signed in) are verified |
-| Soul8 executor adapter for the `grok` CLI | implemented in the main (private) executor, flags accepted by the CLI; **no real model call made yet**, so Grok is not yet marked "verified" for automatic team assignment |
+| `grok-cli` backend | **verified live** on 2026-12-06 with `grok-4.7` (tool-free, read-only call) |
+| `xai-api` backend | implemented; **not verified against the live service** (no API key was used). Failure path (no key) is verified |
+| Soul8 executor adapter for the `grok` CLI | implemented in the main (private) executor; the same CLI call pattern is verified here, but the adapter itself has not yet been run through the executor, so Grok is not yet marked "verified" for automatic team assignment |
 
 ## Roadmap
 
-1. Run the live backends with a real key and replace the mock example with real output.
+1. Verify the `xai-api` backend with a real API key (the `grok-cli` backend is already verified).
 2. Compare Grok's findings with same-vendor review on the same plans (does a different vendor catch more?).
 3. Let the Soul8 head agent pick Grok as a reviewer automatically once the model passes the live verification check.
 4. Add an optional web-search mode for fact-checking plans that cite external requirements.

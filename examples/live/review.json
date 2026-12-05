@@ -1,0 +1,121 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "missed_requirements": [
+    {
+      "id": "M1",
+      "severity": "high",
+      "text": "The goal requires a PASS to show what was actually inspected. The plan only rejects an empty checked list and never requires entries to match the files or plan items under review, or to carry evidence taken from them."
+    },
+    {
+      "id": "M2",
+      "severity": "high",
+      "text": "Retry of a malformed PASS has no attempt cap, no requirement to return the format error to the model, and no terminal outcome when checked stays empty."
+    },
+    {
+      "id": "M3",
+      "severity": "medium",
+      "text": "checked has no schema. Omitted field, null, non-array, blank strings, and duplicates are not defined, while the only PASS test is described as \"without checked\"."
+    },
+    {
+      "id": "M4",
+      "severity": "medium",
+      "text": "Verdicts other than PASS and FIX are unspecified. The plan only exempts FIX from the checked requirement."
+    },
+    {
+      "id": "M5",
+      "severity": "medium",
+      "text": "Event-log recording has no event shape, no rule for non-PASS verdicts, and no compatibility requirement for current log readers."
+    },
+    {
+      "id": "M6",
+      "severity": "medium",
+      "text": "Tests omit the accept path (PASS with a valid checked list) and omit an assertion that checked is stored in the event log. Done-when only names the reject case, the FIX exemption, and existing tests."
+    },
+    {
+      "id": "M7",
+      "severity": "medium",
+      "text": "The stated failure, a PASS returned within seconds, is not in the acceptance criteria. Nothing constrains how fast a PASS with a non-empty list may be emitted."
+    }
+  ],
+  "unsupported_assumptions": [
+    {
+      "id": "A1",
+      "severity": "high",
+      "text": "A non-empty checked list means those items were really inspected.",
+      "evidence_needed": "A match of each entry to the review input, or a trace that those files or plan items were opened before the verdict."
+    },
+    {
+      "id": "A2",
+      "severity": "high",
+      "text": "Reviewer models will follow the new format reliably enough that retry is a sufficient backstop.",
+      "evidence_needed": "Format-compliance rate on current reviewer PASS outputs, and the result after repeated malformed replies."
+    },
+    {
+      "id": "A3",
+      "severity": "medium",
+      "text": "Existing tests and downstream parsers still pass once PASS requires checked and the event log gains that field.",
+      "evidence_needed": "Inventory of PASS fixtures and event-log consumers, including which fixtures omit checked today."
+    },
+    {
+      "id": "A4",
+      "severity": "medium",
+      "text": "FIX is the only verdict that should stay valid without checked.",
+      "evidence_needed": "The full reviewer verdict set and which verdicts are approval-like."
+    },
+    {
+      "id": "A5",
+      "severity": "low",
+      "text": "Every review has files or plan items that can populate checked.",
+      "evidence_needed": "Review input types that are not a file list or a plan, and what checked must contain for those inputs."
+    }
+  ],
+  "suggested_changes": [
+    {
+      "id": "S1",
+      "addresses": [
+        "M1",
+        "A1",
+        "A5"
+      ],
+      "text": "Define a valid checked entry as a reference to an artifact in the review input, and reject PASS when any entry is blank, duplicate-only, or outside that input."
+    },
+    {
+      "id": "S2",
+      "addresses": [
+        "M2",
+        "A2"
+      ],
+      "text": "Cap retries, pass the validation error into the retry prompt, and set a non-PASS terminal result when checked is still empty."
+    },
+    {
+      "id": "S3",
+      "addresses": [
+        "M3",
+        "M4",
+        "A4"
+      ],
+      "text": "Write the checked schema and the rule for every verdict, with non-empty checked required for PASS only."
+    },
+    {
+      "id": "S4",
+      "addresses": [
+        "M5",
+        "M6",
+        "A3"
+      ],
+      "text": "Specify the event-log record, add tests for a valid PASS and for the log write, and update or exempt existing PASS fixtures and log readers."
+    },
+    {
+      "id": "S5",
+      "addresses": [
+        "M7"
+      ],
+      "text": "Add an acceptance check for the seconds-scale PASS failure, or narrow the goal so timing is out of scope."
+    }
+  ],
+  "_meta": {
+    "backend": "grok-cli",
+    "model": "grok-4.7",
+    "mock": false
+  }
+}
