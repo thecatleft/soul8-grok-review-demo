@@ -1,0 +1,51 @@
+{
+  "outcome": "REVISED_HIGH_RISK_FINDINGS",
+  "high_findings": [
+    "M1",
+    "A1"
+  ],
+  "changes": [
+    {
+      "change": "S1",
+      "addresses": [
+        "M1"
+      ],
+      "text": "Apply the same evidence rule to the document-project reviewer and parser, not only the code path.",
+      "decision": "accepted",
+      "reason": "addresses a high finding"
+    },
+    {
+      "change": "S2",
+      "addresses": [
+        "M2"
+      ],
+      "text": "Add tests for an empty list, a whitespace-only entry, and a non-list value.",
+      "decision": "accepted",
+      "reason": "addresses a medium finding"
+    },
+    {
+      "change": "S3",
+      "addresses": [
+        "M3"
+      ],
+      "text": "Update existing PASS fixtures to include `checked` in the same change.",
+      "decision": "deferred",
+      "reason": "addresses a low finding"
+    },
+    {
+      "change": "S4",
+      "addresses": [
+        "A1",
+        "A2"
+      ],
+      "text": "State the limit explicitly (format check only, not proof of inspection) and verify with one real-model run before relying on it.",
+      "decision": "accepted",
+      "reason": "addresses a high finding"
+    }
+  ],
+  "_meta": {
+    "backend": "mock",
+    "model": "mock-fixture",
+    "mock": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "missed_requirements": [
+    {"id": "M1", "severity": "high", "text": "Only the code-project review path is mentioned. Document projects use a separate reviewer prompt and parser call site; if they are not updated, a PASS without evidence is still accepted there."},
+    {"id": "M2", "severity": "medium", "text": "Whitespace-only or non-list `checked` values are not covered by the tests, so an empty-looking entry could pass the check."},
+    {"id": "M3", "severity": "low", "text": "Existing test fixtures that emit a bare PASS are not listed for update, so the suite may fail for reasons unrelated to the feature."}
+  ],
+  "unsupported_assumptions": [
+    {"id": "A1", "severity": "high", "text": "A non-empty `checked` list does not prove the reviewer inspected anything; a model can write plausible but unverified entries.", "evidence_needed": "Run a real reviewer on a small task and compare the listed items with the files it could actually open."},
+    {"id": "A2", "severity": "medium", "text": "\"Reviewer models will follow the new format reliably\" is untested; repeated format errors could stall tasks.", "evidence_needed": "Count format-error retries over a few real runs."}
+  ],
+  "suggested_changes": [
+    {"id": "S1", "addresses": ["M1"], "text": "Apply the same evidence rule to the document-project reviewer and parser, not only the code path."},
+    {"id": "S2", "addresses": ["M2"], "text": "Add tests for an empty list, a whitespace-only entry, and a non-list value."},
+    {"id": "S3", "addresses": ["M3"], "text": "Update existing PASS fixtures to include `checked` in the same change."},
+    {"id": "S4", "addresses": ["A1", "A2"], "text": "State the limit explicitly (format check only, not proof of inspection) and verify with one real-model run before relying on it."}
+  ]
+}
